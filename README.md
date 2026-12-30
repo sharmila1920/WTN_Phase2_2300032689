@@ -1,6 +1,6 @@
 # WTN Phase 2 — Full Stack Practice & Capstone Project
 
-**Repository:** `WTN_Phase2_RollNumber` *(rename `RollNumber` to your actual roll number before submitting to GitHub)*
+**Repository:** `WTN_Phase2_2300032689`
 
 Complete Wipro TalentNext (WTN) Phase 2 submission covering:
 - **Backend Hands-On Lab Exercises** (Spring Boot, REST, Data JPA, Validation, Testing, OpenAPI, Microservices, Eureka, Gateway, Resilience4J, Kafka, GenAI)
@@ -13,7 +13,7 @@ Complete Wipro TalentNext (WTN) Phase 2 submission covering:
 ## Repository Structure
 
 ```text
-WTN_Phase2_RollNumber/
+WTN_Phase2_2300032689/
 ├── Lab_Practice_Exercises/
 │   ├── Day-01-Spring-REST/
 │   ├── Day-02-Spring-Data-JPA/
