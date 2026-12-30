@@ -1,0 +1,216 @@
+{
+  "info": {
+    "name": "WTN Phase 2 - Student Management Microservices",
+    "_postman_id": "a7b4f9c2-2026-4d00-9a10-wtnphase20001",
+    "description": "Complete Postman collection for API Gateway (8080), Auth/JWT, Student Service (8081), Course Service (8082), Marks Service (8083), Resilience4J fallback, and Kafka notifications.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "jwtToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth & JWT",
+      "item": [
+        {
+          "name": "Login as Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) { pm.collectionVariables.set('jwtToken', json.token); }",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Token present', () => pm.expect(json.token).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin@123\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Register New Student User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"ananya\",\n  \"email\": \"ananya@university.edu\",\n  \"password\": \"Pass@123\",\n  \"fullName\": \"Ananya Rao\",\n  \"role\": \"STUDENT\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Student Service",
+      "item": [
+        {
+          "name": "Get All Students",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "Get Students (Paged & Sorted)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrl}}/api/students/paged?page=0&size=5&sortBy=marks&direction=desc"
+          }
+        },
+        {
+          "name": "Get Student By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrl}}/api/students/1"
+          }
+        },
+        {
+          "name": "Get Student Aggregated Details (OpenFeign + Circuit Breaker)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrl}}/api/students/1/details"
+          }
+        },
+        {
+          "name": "Create Student (Publishes Kafka Event)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rollNumber\": \"WTN2026099\",\n  \"studentName\": \"Vikram Singh\",\n  \"department\": \"Computer Science\",\n  \"email\": \"vikram.singh@university.edu\",\n  \"phone\": \"9876500112\",\n  \"gender\": \"Male\",\n  \"marks\": 89.5\n}"
+            },
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "Update Student",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rollNumber\": \"WTN2026001\",\n  \"studentName\": \"Aarav Patel\",\n  \"department\": \"Computer Science\",\n  \"email\": \"aarav.patel@university.edu\",\n  \"phone\": \"9876543210\",\n  \"gender\": \"Male\",\n  \"marks\": 94.0\n}"
+            },
+            "url": "{{baseUrl}}/api/students/1"
+          }
+        },
+        {
+          "name": "Delete Student (Admin Only)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrl}}/api/students/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Course Service",
+      "item": [
+        {
+          "name": "Get All Courses",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrl}}/api/courses"
+          }
+        },
+        {
+          "name": "Create Course",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseCode\": \"CS401\",\n  \"courseName\": \"Distributed Systems\",\n  \"department\": \"Computer Science\",\n  \"credits\": 4,\n  \"instructor\": \"Dr. R. Subramanian\",\n  \"description\": \"Consensus, replication, Kafka and fault tolerance.\",\n  \"maxCapacity\": 50\n}"
+            },
+            "url": "{{baseUrl}}/api/courses"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Marks & Kafka Notifications",
+      "item": [
+        {
+          "name": "Get All Marks",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrl}}/api/marks"
+          }
+        },
+        {
+          "name": "Add Marks Entry",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": 2,\n  \"studentName\": \"Diya Nair\",\n  \"courseCode\": \"CS302\",\n  \"courseName\": \"Full Stack Web Development\",\n  \"semester\": 6,\n  \"internalMarks\": 34,\n  \"externalMarks\": 51\n}"
+            },
+            "url": "{{baseUrl}}/api/marks"
+          }
+        },
+        {
+          "name": "Get Kafka Event Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrl}}/api/marks/notifications"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Negative & Validation Tests",
+      "item": [
+        {
+          "name": "Validation Failure - Invalid Marks",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rollNumber\": \"BAD001\",\n  \"studentName\": \"\",\n  \"department\": \"CS\",\n  \"email\": \"invalid-email\",\n  \"marks\": 150\n}"
+            },
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "Unauthorized - Missing JWT",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/students"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+auth-service:22452
+farmer-service:25288
+product-service:29600
+inventory-service:5664
+order-service:29656
+payment-service:19468
+notification-service:6020
+api-gateway:21260
